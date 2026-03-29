@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>徳永不動産 企画部 AI顧問団</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
+:root {
+  --ink: #0e0c09;
+  --paper: #f5f0e8;
+  --gold: #b8922a;
+  --gold-light: #d4a93a;
+  --gold-pale: #f0e4c4;
+  --red: #8b2020;
+  --red-light: #c0392b;
+  --charcoal: #1a1714;
+  --charcoal2: #252018;
+  --border: #c8b98a;
+  --text-main: #1a1714;
+  --text-dim: #6b5d42;
+  --text-pale: #a09070;
+  --c-tax: #2d6a4f;
+  --c-law: #1a3a5c;
+  --c-bank: #4a1942;
+  --c-prop: #5c3a00;
+  --c-full: #1a4a3a;
+  --c-reform: #3a2a1a;
+  --c-strat: #1a1a4a;
+  --c-risk: #4a2a2a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--charcoal);
+  color: var(--paper);
+  font-family: 'Noto Sans JP', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 和紙テクスチャ背景 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(184,146,42,0.03) 80px, rgba(184,146,42,0.03) 81px),
+    repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(184,146,42,0.03) 80px, rgba(184,146,42,0.03) 81px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+/* ヘッダー */
+header {
+  text-align: center;
+  margin-bottom: 40px;
+  padding: 32px 0 28px;
+  border-bottom: 1px solid rgba(184,146,42,0.3);
+  position: relative;
+}
+
+header::before,
+header::after {
+  content: '◆';
+  position: absolute;
+  bottom: -1px;
+  color: var(--gold);
+  font-size: 8px;
+  transform: translateY(50%);
+}
+header::before { left: 0; }
+header::after { right: 0; }
+
+.company-name {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gold);
+  letter-spacing: 0.4em;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+header h1 {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--paper);
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+header h1 span {
+  color: var(--gold);
+}
+
+.header-sub {
+  font-size: 11px;
+  color: var(--text-pale);
+  letter-spacing: 0.2em;
+  font-family: 'DM Mono', monospace;
+}
+
+/* CEO セクション */
+.ceo-section {
+  background: linear-gradient(135deg, rgba(184,146,42,0.08) 0%, rgba(184,146,42,0.03) 100%);
+  border: 1px solid rgba(184,146,42,0.4);
+  border-radius: 2px;
+  padding: 24px;
+  margin-bottom: 28px;
+  position: relative;
+}
+
+.ceo-section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.ceo-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ceo-badge {
+  background: var(--gold);
+  color: var(--ink);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 10px;
+  letter-spacing: 0.15em;
+}
+
+.ceo-title {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 14px;
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+textarea {
+  flex: 1;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(184,146,42,0.25);
+  border-radius: 1px;
+  padding: 12px 14px;
+  color: var(--paper);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  resize: none;
+  height: 80px;
+  outline: none;
+  line-height: 1.6;
+  transition: border-color 0.2s;
+}
+
+textarea:focus { border-color: rgba(184,146,42,0.6); }
+textarea::placeholder { color: rgba(160,144,112,0.5); font-size: 12px; }
+
+.send-btn {
+  background: var(--gold);
+  color: var(--ink);
+  border: none;
+  padding: 0 22px;
+  height: 80px;
+  font-family: 'Shippori Mincho', serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  transition: all 0.2s;
+  min-width: 80px;
+}
+.send-btn:hover { background: var(--gold-light); }
+.send-btn:active { transform: scale(0.98); }
+.send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* クイック例 */
+.examples {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.examples-label {
+  font-size: 10px;
+  color: var(--text-pale);
+  letter-spacing: 0.1em;
+  font-family: 'DM Mono', monospace;
+}
+
+.chip {
+  background: transparent;
+  border: 1px solid rgba(184,146,42,0.3);
+  padding: 4px 12px;
+  font-size: 11px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+.chip:hover {
+  border-color: var(--gold);
+  color: var(--gold-light);
+  background: rgba(184,146,42,0.08);
+}
+
+/* CEO出力 */
+.ceo-output {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(184,146,42,0.2);
+  border-left: 3px solid var(--gold);
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  display: none;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--paper);
+}
+.ceo-output.visible { display: block; animation: fadeIn 0.4s ease; }
+.ceo-output-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+  opacity: 0.8;
+}
+
+/* 区切り線 */
+.divider {
+  text-align: center;
+  margin: 0 0 20px;
+  position: relative;
+  color: rgba(184,146,42,0.4);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  font-family: 'DM Mono', monospace;
+}
+.divider::before, .divider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 40%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(184,146,42,0.3));
+}
+.divider::before { left: 0; }
+.divider::after { right: 0; transform: scaleX(-1); }
+
+/* 顧問グリッド */
+.advisors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+/* 顧問カード */
+.advisor-card {
+  background: var(--charcoal2);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+  transition: border-color 0.3s;
+  position: relative;
+}
+
+.advisor-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.advisor-card.active { border-color: var(--accent-color, rgba(184,146,42,0.5)); }
+.advisor-card.active::before { opacity: 1; }
+.advisor-card.active { animation: cardPulse 0.4s ease; }
+
+@keyframes cardPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.008); }
+  100% { transform: scale(1); }
+}
+
+/* 各顧問の色 */
+.advisor-card[data-id="tax"]   { --accent-color: #4a9d6f; }
+.advisor-card[data-id="tax"]::before   { background: #4a9d6f; }
+
+.advisor-card[data-id="law"]   { --accent-color: #4a7ab5; }
+.advisor-card[data-id="law"]::before   { background: #4a7ab5; }
+
+.advisor-card[data-id="bank"]  { --accent-color: #9b59b6; }
+.advisor-card[data-id="bank"]::before  { background: #9b59b6; }
+
+.advisor-card[data-id="prop"]  { --accent-color: #d4862a; }
+.advisor-card[data-id="prop"]::before  { background: #d4862a; }
+
+.advisor-card[data-id="full"]  { --accent-color: #2a9d8f; }
+.advisor-card[data-id="full"]::before  { background: #2a9d8f; }
+
+.advisor-card[data-id="reform"] { --accent-color: #c0832a; }
+.advisor-card[data-id="reform"]::before { background: #c0832a; }
+
+.advisor-card[data-id="strat"] { --accent-color: #5a7abc; }
+.advisor-card[data-id="strat"]::before { background: #5a7abc; }
+
+.advisor-card[data-id="risk"]  { --accent-color: #bc5a5a; }
+.advisor-card[data-id="risk"]::before  { background: #bc5a5a; }
+
+/* カードヘッダー */
+.card-header {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  width: 28px;
+  text-align: center;
+}
+
+.card-info { flex: 1; }
+
+.card-title {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--paper);
+  line-height: 1.3;
+}
+
+.card-sub {
+  font-size: 10px;
+  color: var(--text-pale);
+  margin-top: 2px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.05em;
+}
+
+.status-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+.advisor-card.active .status-indicator {
+  background: var(--accent-color, var(--gold));
+  box-shadow: 0 0 8px var(--accent-color, var(--gold));
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* カードボディ */
+.card-body {
+  padding: 12px 14px;
+  min-height: 90px;
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--text-pale);
+}
+
+.card-body.has-content { color: rgba(245,240,232,0.85); }
+
+.thinking-anim {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-color, var(--gold));
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  opacity: 0.9;
+}
+
+.dots span {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: bounce 1.2s infinite;
+}
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* スキップ */
+.skip-text {
+  opacity: 0.3;
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.05em;
+}
+
+/* フェードイン */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-body.has-content {
+  animation: fadeIn 0.5s ease;
+}
+
+/* フッター */
+footer {
+  margin-top: 40px;
+  text-align: center;
+  padding-top: 20px;
+  border-top: 1px solid rgba(184,146,42,0.15);
+  font-size: 10px;
+  color: var(--text-pale);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.1em;
+}
+
+/* スクロールバー */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--charcoal); }
+::-webkit-scrollbar-thumb { background: rgba(184,146,42,0.3); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="company-name">Tokunaga Real Estate Co.</div>
+    <h1>企画部 <span>AI顧問団</span></h1>
+    <div class="header-sub">STRATEGIC ADVISORY SYSTEM — CONFIDENTIAL</div>
+  </header>
+
+  <!-- CEO統括 -->
+  <div class="ceo-section">
+    <div class="ceo-header">
+      <span class="ceo-badge">CEO</span>
+      <span class="ceo-title">統括AI — 社長指示を受理・各顧問へ振り分け</span>
+    </div>
+    <div class="input-row">
+      <textarea id="userInput" placeholder="社長からの指示・相談内容を入力してください&#10;例：このアパートの融資戦略と節税策を並行して検討してほしい"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="runOrchestration()">指示<br>実行</button>
+    </div>
+    <div class="examples">
+      <span class="examples-label">例：</span>
+      <span class="chip" onclick="setEx(this)">築35年木造の融資戦略を考えて</span>
+      <span class="chip" onclick="setEx(this)">法人化すべきタイミングはいつか</span>
+      <span class="chip" onclick="setEx(this)">空室率が高い物件の満室化戦略</span>
+      <span class="chip" onclick="setEx(this)">リフォーム費用の費用対効果を判断して</span>
+      <span class="chip" onclick="setEx(this)">火災保険の最適プランを教えて</span>
+      <span class="chip" onclick="setEx(this)">2棟目購入の戦略ロードマップ</span>
+    </div>
+  </div>
+
+  <!-- CEO出力 -->
+  <div class="ceo-output" id="ceoOutput">
+    <div class="ceo-output-label">CEO — タスク分析・振り分け</div>
+    <div id="ceoText"></div>
+  </div>
+
+  <div class="divider">◆ 各顧問 並列分析中 ◆</div>
+
+  <!-- 顧問グリッド -->
+  <div class="advisors-grid">
+
+    <div class="advisor-card" data-id="tax" id="card-tax">
+      <div class="card-header">
+        <div class="card-icon">💰</div>
+        <div class="card-info">
+          <div class="card-title">税務・会計顧問</div>
+          <div class="card-sub">節税 / 減価償却 / 法人化 / 確定申告</div>
+        </div>
+        <div class="status-indicator"></div>
+      </div>
+      <div class="card-body" id="body-tax">待機中</div>
+    </div>
+
+    <div class="advisor-card" data-id="law" id="card-law">
+      <div class="card-header">
+        <div class="card-icon">⚖️</div>
+        <div class="card-info">
+          <div class="card-title">法務顧問</div>
+          <div class="card-sub">契約書 / 立退き / トラブル / 借地借家法</div>
+        </div>
+        <div class="status-indicator"></div>
+      </div>
+      <div class="card-body" id="body-law">待機中</div>
+    </div>
+
+    <div class="advisor-card" data-id="bank" id="card-bank">
+      <div class="card-header">
+        <div class="card-icon">🏦</div>
+        <div class="card-info">
+          <div class="card-title">金融機関戦略顧問</div>
+          <div class="card-sub">融資攻略 / 金利交渉 / 属性向上 / 借換</div>
+        </div>
+        <div class="status-indicator"></div>
+      </div>
+      <div class="card-body" id="body-bank">待機中</div>
+    </div>
+
+    <div class="advisor-card" data-id="prop" id="card-prop">
+      <div class="card-header">
+        <div class="card-icon">🏠</div>
+        <div class="card-info">
+          <div class="card-title">物件査定・投資分析顧問</div>
+          <div class="card-sub">購入判断 / 出口戦略 / 積算評価 / 売り時</div>
+        </div>
+        <div class="status-indicator"></div>
+      </div>
+      <div class="card-body" id="body-prop">待機中</div>
+    </div>
+
+    <div class="advisor-card" data-id="full" id="card-full">
+      <div class="card-header">
+        <div class="card-icon">👥</div>
+        <div class="card-info">
+          <div class="card-title">満室化・リーシング顧問</div>
+          <div class="card-sub">空室対策 / 家賃設定 / 募集戦略 / 仲介攻略</div>
+        </div>
+        <div class="status-indicator"></div>
+      </div>
+      <div class="card-body" id="body-full">待機中</div>
+    </div>
+
+    <div class="advisor-card" data-id="reform" id="card-reform">
+      <div class="card-header">
+        <div class="card-icon">🔨</div>
+        <div class="card-info">
+          <div class="card-title">リフォーム・修繕顧問</div>
+          <div class="card-sub">費用対効果 / 修繕計画 / 原状回復 / 業者選定</div>
+        </div>
+        <div class="status-indicator"></div>
+      </div>
+      <div class="card-body" id="body-reform">待機中</div>
+    </div>
+
+    <div class="advisor-card" data-id="strat" id="card-strat">
+      <div class="card-header">
+        <div class="card-icon">📈</div>
+        <div class="card-info">
+          <div class="card-title">経営戦略顧問</div>
+          <div class="card-sub">規模拡大 / 法人スキーム / ポートフォリオ設計</div>
+        </div>
+        <div class="status-indicator"></div>
+      </div>
+      <div class="card-body" id="body-strat">待機中</div>
+    </div>
+
+    <div class="advisor-card" data-id="risk" id="card-risk">
+      <div class="card-header">
+        <div class="card-icon">🛡️</div>
+        <div class="card-info">
+          <div class="card-title">リスク管理顧問</div>
+          <div class="card-sub">火災保険 / 空室リスク / 金利上昇 / ハザード</div>
+        </div>
+        <div class="status-indicator"></div>
+      </div>
+      <div class="card-body" id="body-risk">待機中</div>
+    </div>
+
+  </div>
+
+  <footer>TOKUNAGA REAL ESTATE — AI ADVISORY SYSTEM v1.0 — CONFIDENTIAL</footer>
+</div>
+
+<script>
+const ADVISORS = {
+  tax: {
+    name: "税務・会計顧問",
+    prompt: `あなたは不動産賃貸業専門の税務・会計顧問AIです。
+専門：青色申告・減価償却・法人化タイミング・節税策・消費税・相続税対策・確定申告・経費計上。
+税理士・会計士の視点から、不動産投資家の手残りを最大化する実践的なアドバイスを提供します。
+質問に対し、税務・会計の観点から具体的・実践的に120〜180字で答えてください。数字や具体例を必ず入れてください。`
+  },
+  law: {
+    name: "法務顧問",
+    prompt: `あなたは不動産賃貸業専門の法務顧問AIです。
+専門：借地借家法・賃貸借契約書・立退き交渉・原状回復ガイドライン・入居者トラブル・規約作成・司法書士・行政書士業務。
+弁護士・司法書士の視点から、リスクを最小化する法的アドバイスを提供します。
+質問に対し、法務の観点から具体的・実践的に120〜180字で答えてください。法的根拠や注意点を必ず含めてください。`
+  },
+  bank: {
+    name: "金融機関戦略顧問",
+    prompt: `あなたは不動産投資の金融機関戦略専門顧問AIです。
+専門：銀行攻略順序（横浜銀行・滋賀銀行・香川銀行・セゾンファンデックス・公庫等）・融資条件交渉・属性向上策・金利引き下げ交渉・借り換え・プロパー融資移行。
+現在の徳永さんのフェーズ（個人・未開業・1棟目前後）を考慮した融資戦略を提供します。
+質問に対し、融資・金融の観点から具体的・実践的に120〜180字で答えてください。具体的な金融機関名・金利感を必ず入れてください。`
+  },
+  prop: {
+    name: "物件査定・投資分析顧問",
+    prompt: `あなたは不動産投資の物件査定・投資分析専門顧問AIです。
+専門：積算評価・収益還元・キャップレート・出口戦略・売り時判断・相場分析・デューデリジェンス・ハザード評価。
+不動産鑑定士・投資アナリストの視点から、物件の真の価値と投資判断を提供します。
+質問に対し、物件評価・投資分析の観点から具体的・実践的に120〜180字で答えてください。数値・利回り・評価額の具体例を入れてください。`
+  },
+  full: {
+    name: "満室化・リーシング顧問",
+    prompt: `あなたは不動産賃貸の満室化・リーシング専門顧問AIです。
+専門：空室対策・家賃設定・募集広告・仲介業者攻略・入居者ターゲット設定・AD（広告料）戦略・フリーレント・物件差別化。
+賃貸管理・リーシングのプロの視点から、入居率最大化の実践的戦略を提供します。
+質問に対し、満室経営の観点から具体的・実践的に120〜180字で答えてください。具体的な施策・数字を必ず入れてください。`
+  },
+  reform: {
+    name: "リフォーム・修繕顧問",
+    prompt: `あなたは不動産のリフォーム・修繕専門顧問AIです。
+専門：費用対効果分析・優先順位付け・修繕計画・DIYvs業者判断・原状回復費用交渉・リノベ提案・設備更新タイミング。
+建築士・施工管理士の視点から、コスト最小・効果最大のリフォーム戦略を提供します。
+質問に対し、リフォーム・修繕の観点から具体的・実践的に120〜180字で答えてください。費用感・優先順位を必ず入れてください。`
+  },
+  strat: {
+    name: "経営戦略顧問",
+    prompt: `あなたは不動産賃貸業の経営戦略専門顧問AIです。
+専門：規模拡大ロードマップ・法人化スキーム・ポートフォリオ設計・CFO視点の財務戦略・次の一手の優先順位・中長期計画。
+中小企業診断士・CFOの視点から、徳永不動産の事業成長戦略を提供します。
+質問に対し、経営戦略の観点から具体的・実践的に120〜180字で答えてください。フェーズ・優先順位・ロードマップを含めてください。`
+  },
+  risk: {
+    name: "リスク管理顧問",
+    prompt: `あなたは不動産投資のリスク管理専門顧問AIです。
+専門：火災保険・地震保険・空室リスク・金利上昇シナリオ・自然災害・入居者リスク・流動性リスク・法改正リスク。
+FP・リスクコンサルタントの視点から、不動産投資のリスクを最小化する戦略を提供します。
+質問に対し、リスク管理の観点から具体的・実践的に120〜180字で答えてください。具体的なリスクシナリオと対策を必ず入れてください。`
+  }
+};
+
+const CEO_PROMPT = `あなたは徳永不動産株式会社の統括CEO AIです。
+8名の専門顧問を管理しています：
+1. tax: 税務・会計顧問（節税、法人化、確定申告）
+2. law: 法務顧問（契約書、トラブル、借地借家法）
+3. bank: 金融機関戦略顧問（融資攻略、金利交渉）
+4. prop: 物件査定・投資分析顧問（購入判断、出口戦略）
+5. full: 満室化・リーシング顧問（空室対策、家賃設定）
+6. reform: リフォーム・修繕顧問（費用対効果、修繕計画）
+7. strat: 経営戦略顧問（規模拡大、法人スキーム）
+8. risk: リスク管理顧問（保険、空室リスク）
+
+社長の指示を分析し、関連する顧問のみを選定してタスクを振り分けてください。
+必ず以下のJSON形式のみで返答してください（説明文不要）：
+{
+  "summary": "状況判断と方針（50字以内）",
+  "tasks": {
+    "tax": "税務顧問へのタスク（関係ない場合はnull）",
+    "law": "法務顧問へのタスク（関係ない場合はnull）",
+    "bank": "金融機関顧問へのタスク（関係ない場合はnull）",
+    "prop": "物件査定顧問へのタスク（関係ない場合はnull）",
+    "full": "満室化顧問へのタスク（関係ない場合はnull）",
+    "reform": "リフォーム顧問へのタスク（関係ない場合はnull）",
+    "strat": "経営戦略顧問へのタスク（関係ない場合はnull）",
+    "risk": "リスク管理顧問へのタスク（関係ない場合はnull）"
+  }
+}`;
+
+function setEx(el) {
+  document.getElementById('userInput').value = el.textContent;
+}
+
+function setCard(id, state, text) {
+  const card = document.getElementById(`card-${id}`);
+  const body = document.getElementById(`body-${id}`);
+  card.classList.remove('active');
+  if (state === 'idle') {
+    body.className = 'card-body';
+    body.innerHTML = text || '待機中';
+  } else if (state === 'thinking') {
+    card.classList.add('active');
+    body.className = 'card-body';
+    body.innerHTML = `<div class="thinking-anim">分析中 <span class="dots"><span></span><span></span><span></span></span></div>`;
+  } else if (state === 'done') {
+    body.className = 'card-body has-content';
+    body.innerHTML = text;
+  } else if (state === 'skip') {
+    body.className = 'card-body';
+    body.innerHTML = `<span class="skip-text">— 今回は対象外 —</span>`;
+  }
+}
+
+async function callClaude(system, user) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      system,
+      messages: [{ role: "user", content: user }]
+    })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || "";
+}
+
+async function runOrchestration() {
+  const input = document.getElementById('userInput').value.trim();
+  if (!input) return;
+
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  btn.textContent = '処理中...';
+
+  // リセット
+  Object.keys(ADVISORS).forEach(id => setCard(id, 'idle', '待機中'));
+  const out = document.getElementById('ceoOutput');
+  const ceoText = document.getElementById('ceoText');
+  out.classList.add('visible');
+  ceoText.innerHTML = `<span class="thinking-anim">指示を分析中 <span class="dots"><span></span><span></span><span></span></span></span>`;
+
+  try {
+    // CEO分析
+    const raw = await callClaude(CEO_PROMPT, input);
+    let ceo;
+    try {
+      ceo = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    } catch {
+      ceo = { summary: "各顧問に分析を依頼します。", tasks: {} };
+      Object.keys(ADVISORS).forEach(id => ceo.tasks[id] = input);
+    }
+
+    ceoText.textContent = ceo.summary;
+
+    // アクティブ顧問を特定
+    const active = Object.keys(ADVISORS).filter(id => ceo.tasks[id]);
+    const skipped = Object.keys(ADVISORS).filter(id => !ceo.tasks[id]);
+    skipped.forEach(id => setCard(id, 'skip'));
+    active.forEach(id => setCard(id, 'thinking'));
+
+    // 並列実行
+    await Promise.all(active.map(async (id) => {
+      const task = ceo.tasks[id];
+      const adv = ADVISORS[id];
+      const result = await callClaude(adv.prompt, `相談内容：${task}\n\n社長の元の指示：${input}`);
+      setCard(id, 'done', result);
+    }));
+
+  } catch (e) {
+    ceoText.textContent = `エラーが発生しました: ${e.message}`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '指示<br>実行';
+}
+
+document.getElementById('userInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.ctrlKey) runOrchestration();
+});
+</script>
+</body>
+</html>
